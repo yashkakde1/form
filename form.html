@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Form</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0d0d0f;
+            --surface: #131316;
+            --border: rgba(255,255,255,0.08);
+            --border-focus: rgba(200,170,110,0.6);
+            --gold: #c8aa6e;
+            --gold-light: #e8cc96;
+            --text: #f0ede8;
+            --muted: #888;
+            --error: #e07070;
+            --success: #6ec89e;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            overflow-x: hidden;
+        }
+
+        /* Ambient background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 60% 40% at 20% 10%, rgba(200,170,110,0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 50% at 80% 90%, rgba(110,140,200,0.05) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .card {
+            position: relative;
+            z-index: 1;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 52px 48px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow:
+                0 0 0 1px rgba(255,255,255,0.04) inset,
+                0 40px 80px rgba(0,0,0,0.5);
+            animation: fadeUp 0.6s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-header {
+            margin-bottom: 40px;
+        }
+
+        .eyebrow {
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--text);
+            line-height: 1.2;
+        }
+
+        h2 span {
+            color: var(--gold);
+        }
+
+        .divider {
+            width: 40px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--gold), transparent);
+            margin-top: 16px;
+        }
+
+        /* Form groups */
+        .form-group {
+            margin-bottom: 22px;
+            position: relative;
+            animation: fadeUp 0.6s cubic-bezier(0.22,1,0.36,1) both;
+        }
+        .form-group:nth-child(1) { animation-delay: 0.1s; }
+        .form-group:nth-child(2) { animation-delay: 0.15s; }
+        .form-group:nth-child(3) { animation-delay: 0.2s; }
+        .form-group:nth-child(4) { animation-delay: 0.25s; }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+            transition: color 0.2s;
+        }
+
+        .form-group:focus-within label {
+            color: var(--gold-light);
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            color: var(--muted);
+            pointer-events: none;
+            transition: color 0.2s;
+        }
+
+        .textarea-icon {
+            top: 16px;
+            transform: none;
+        }
+
+        .form-group:focus-within .input-icon {
+            color: var(--gold);
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 13px 14px 13px 42px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+            outline: none;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: rgba(255,255,255,0.2);
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--border-focus);
+            background: rgba(200,170,110,0.04);
+            box-shadow: 0 0 0 3px rgba(200,170,110,0.08);
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+            padding-top: 13px;
+        }
+
+        /* Valid state */
+        .form-group.valid input,
+        .form-group.valid textarea {
+            border-color: rgba(110,200,158,0.4);
+        }
+
+        .check-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            color: var(--success);
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+        }
+
+        .textarea-check { top: 16px; transform: none; }
+
+        .form-group.valid .check-icon { opacity: 1; }
+
+        /* Error state */
+        .form-group.error input,
+        .form-group.error textarea {
+            border-color: rgba(224,112,112,0.5);
+            box-shadow: 0 0 0 3px rgba(224,112,112,0.07);
+        }
+
+        .error-message {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11.5px;
+            color: var(--error);
+            margin-top: 6px;
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: opacity 0.2s, transform 0.2s;
+            pointer-events: none;
+        }
+
+        .form-group.error .error-message {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Submit button */
+        .btn-wrap {
+            margin-top: 10px;
+            animation: fadeUp 0.6s 0.3s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--gold) 0%, #a8883e 100%);
+            color: #1a1408;
+            border: none;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button[type="submit"]::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(200,170,110,0.3);
+        }
+
+        button[type="submit"]:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        button[type="submit"]:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-inner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(26,20,8,0.3);
+            border-top-color: #1a1408;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        button.loading .btn-text { display: none; }
+        button.loading .spinner { display: block; }
+
+        /* Success state */
+        .success-screen {
+            display: none;
+            text-align: center;
+            padding: 20px 0;
+            animation: fadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both;
+        }
+
+        .success-icon-wrap {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: rgba(110,200,158,0.12);
+            border: 1px solid rgba(110,200,158,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+
+        .success-screen h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .success-screen p {
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        /* Footer note */
+        .form-footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 11px;
+            color: rgba(255,255,255,0.2);
+            animation: fadeUp 0.6s 0.35s both;
+        }
+
+        @media (max-width: 500px) {
+            .card { padding: 36px 24px; }
+            h2 { font-size: 26px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="card-header" id="form-header">
+        <div class="eyebrow">Contact Us</div>
+        <h2>Get in <span>Touch</span></h2>
+        <div class="divider"></div>
+    </div>
+
+    <div class="success-screen" id="success-screen">
+        <div class="success-icon-wrap">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6ec89e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+            </svg>
+        </div>
+        <h3>Message Sent!</h3>
+        <p>Thanks for reaching out. We'll get back to you within 24 hours.</p>
+    </div>
+
+    <form id="contact-form" novalidate>
+
+        <div class="form-group" id="name-group">
+            <label for="name">Full Name</label>
+            <div class="input-wrap">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                </svg>
+                <input type="text" id="name" placeholder="Jane Smith" autocomplete="name">
+                <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+            </div>
+            <div class="error-message">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Name is required
+            </div>
+        </div>
+
+        <div class="form-group" id="email-group">
+            <label for="email">Email Address</label>
+            <div class="input-wrap">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/>
+                </svg>
+                <input type="text" id="email" placeholder="jane@example.com" autocomplete="email">
+                <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="error-message">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Please enter a valid email address
+            </div>
+        </div>
+
+        <div class="form-group" id="phone-group">
+            <label for="phone">Phone Number</label>
+            <div class="input-wrap">
+                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 01-2.18 2A19.79 19.79 0 013.09 4.18 2 2 0 015.07 2h3a2 2 0 012 1.72c.13 1 .37 1.97.72 2.9a2 2 0 01-.45 2.11L9.09 9.91a16 16 0 006.99 6.99l1.18-1.18a2 2 0 012.11-.45c.93.35 1.9.59 2.9.72A2 2 0 0122 16.92z"/>
+                </svg>
+                <input type="text" id="phone" placeholder="9876543210" autocomplete="tel">
+                <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="error-message">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Enter a valid 10-digit phone number
+            </div>
+        </div>
+
+        <div class="form-group" id="message-group">
+            <label for="message">Message</label>
+            <div class="input-wrap">
+                <svg class="input-icon textarea-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+                </svg>
+                <textarea id="message" placeholder="Tell us how we can help…"></textarea>
+                <svg class="check-icon textarea-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="error-message">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Message cannot be empty
+            </div>
+        </div>
+
+        <div class="btn-wrap">
+            <button type="submit" id="submit-btn">
+                <div class="btn-inner">
+                    <span class="btn-text">Submit Application</span>
+                    <div class="spinner"></div>
+                </div>
+            </button>
+        </div>
+
+        <div class="form-footer">We respect your privacy. No spam, ever.</div>
+    </form>
+</div>
+
+<script>
+    const form = document.getElementById('contact-form');
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const phoneInput = document.getElementById('phone');
+    const messageInput = document.getElementById('message');
+    const submitBtn = document.getElementById('submit-btn');
+    const successScreen = document.getElementById('success-screen');
+    const formHeader = document.getElementById('form-header');
+
+    const fields = [
+        { input: nameInput, groupId: 'name-group', validate: v => v.trim().length >= 2 },
+        { input: emailInput, groupId: 'email-group', validate: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) },
+        { input: phoneInput, groupId: 'phone-group', validate: v => /^\d{10}$/.test(v.replace(/[-()\s]/g, '')) },
+        { input: messageInput, groupId: 'message-group', validate: v => v.trim().length > 0 },
+    ];
+
+    function setState(groupId, state) {
+        const group = document.getElementById(groupId);
+        group.classList.remove('error', 'valid');
+        if (state) group.classList.add(state);
+    }
+
+    // Live validation on blur
+    fields.forEach(({ input, groupId, validate }) => {
+        input.addEventListener('blur', () => {
+            if (input.value.length === 0) { setState(groupId, null); return; }
+            setState(groupId, validate(input.value) ? 'valid' : 'error');
+        });
+        input.addEventListener('input', () => {
+            const group = document.getElementById(groupId);
+            if (group.classList.contains('error') && validate(input.value)) {
+                setState(groupId, 'valid');
+            }
+        });
+    });
+
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        let isValid = true;
+        fields.forEach(({ input, groupId, validate }) => {
+            if (!validate(input.value)) {
+                setState(groupId, 'error');
+                isValid = false;
+            } else {
+                setState(groupId, 'valid');
+            }
+        });
+
+        if (!isValid) {
+            const firstError = form.querySelector('.form-group.error input, .form-group.error textarea');
+            if (firstError) firstError.focus();
+            return;
+        }
+
+        // Simulate async submission
+        submitBtn.classList.add('loading');
+        submitBtn.disabled = true;
+
+        await new Promise(r => setTimeout(r, 1400));
+
+        form.style.display = 'none';
+        formHeader.style.display = 'none';
+        successScreen.style.display = 'block';
+    });
+</script>
+</body>
+</html>
